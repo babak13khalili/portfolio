@@ -244,20 +244,25 @@ button {
   display: block;
 }
 
-/* Home is a single centered statement while the site is under
-   construction. .content-center already fills the space below the
-   sticky nav (flex: 1 above), so growing to fill that and centering
-   here lands on the true middle of the viewport, not a guessed height. */
-#home.page.active {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-}
-
-.home-message {
-  text-align: center;
-  margin-bottom: 0;
+/* Home background video: a portrait loop shown as a full-height panel at
+   its own proportions (not stretched to fill wide screens, which would
+   crop and blur it). Its black ground meets the black page, so the panel
+   edges disappear. On narrow/tall screens it naturally fills the width.
+   aspect-ratio matches the 406×720 source so the panel holds its shape
+   while the poster is showing, before any video data has loaded. */
+.home-video {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100vh;
+  height: 100dvh;
+  width: auto;
+  max-width: none;
+  aspect-ratio: 406 / 720;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
 }
 
 /* ── 7. About ── */

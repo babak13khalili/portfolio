@@ -156,6 +156,37 @@
 })();
 
 // ── Text Glitch FX ───────────────────────────────────────────
+// ── Home background video ─────────────────────────────────────
+// Plays only while it's actually on screen (Home is the active page), and
+// pauses when another page is shown, so it isn't decoding in the
+// background. Visitors with reduced motion turned on never start it and
+// see the poster still instead.
+(function initHomeVideo() {
+  var video = document.querySelector(".home-video");
+  if (!video) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  function play() {
+    video.preload = "auto";
+    var p = video.play();
+    // Autoplay can still be refused (e.g. iOS Low Power Mode): the
+    // poster simply stays up, which is fine.
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  if (!("IntersectionObserver" in window)) {
+    play();
+    return;
+  }
+
+  new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) play();
+      else video.pause();
+    });
+  }).observe(video);
+})();
+
 (function initTextGlitchFX() {
   if (
     window.matchMedia &&
@@ -396,7 +427,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     var lineD = "";
     var bracketsD = "";
-    var firstBracketY = null;
 
     function isVisible(el) {
       return el.offsetParent !== null;
@@ -413,7 +443,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function drawOpeningBracket(y) {
-      if (firstBracketY === null || y < firstBracketY) firstBracketY = y;
       bracketsD +=
         " M " + bracketRightX + " " + (y - halfSize) +
         " L " + bracketLeftX + " " + (y - halfSize) +
@@ -489,17 +518,6 @@ document.addEventListener("DOMContentLoaded", function () {
           }
         },
       );
-    }
-
-    // Connect the active nav item down to the first bracket on this page.
-    var activeNavBtn = document.querySelector(".navbar button.active");
-    if (activeNavBtn && firstBracketY !== null) {
-      var navRect = activeNavBtn.getBoundingClientRect();
-      var navX = navRect.left + navRect.width / 2 - rootRect.left;
-      var navY = navRect.bottom - rootRect.top;
-      lineD +=
-        " M " + navX + " " + navY +
-        " L " + bracketLeftX + " " + (firstBracketY - halfSize);
     }
 
     linePath.setAttribute("d", lineD.trim());

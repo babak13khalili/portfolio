@@ -62,7 +62,18 @@
       <!-- Main -->
       <main class="content-center">
         <section id="home" class="page active" aria-label="Home">
-          <p class="txt-h1 home-message">Website under construction</p>
+          <!-- Background loop. Started by script.js only while Home is on
+               screen (and never for visitors who ask for reduced motion —
+               they see the still poster instead). -->
+          <video
+            class="home-video"
+            src="assets/video/29th-C.mp4"
+            poster="assets/video/29th-F.JPG"
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-hidden="true"></video>
         </section>
 
         <section id="about" class="page" aria-label="About Babak Khalili">
